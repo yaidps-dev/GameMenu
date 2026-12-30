@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Меню игр</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg2: #171d26;
+      --card: #1b2430;
+      --card2: #212c3a;
+      --line: #304155;
+      --text: #edf3f8;
+      --muted: #9fb0c3;
+      --accent: #4cc38a;
+      --accent2: #7dd3fc;
+      --warn: #f0b45c;
+      --danger: #ef7a6a;
+      --shadow: 0 10px 30px rgba(0,0,0,0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #1f3a4a 0%, transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, #24324d 0%, transparent 55%),
+        linear-gradient(180deg, #0d1218, var(--bg));
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; }
+    header {
+      display: flex; gap: 20px; align-items: end; justify-content: space-between;
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 48px); line-height: 1.05; }
+    .lead { margin: 10px 0 0; color: var(--muted); max-width: 720px; line-height: 1.5; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button, .btn {
+      appearance: none; border: 1px solid #3a4d63; background: #223042; color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font: inherit; cursor: pointer;
+      transition: transform .06s ease, background .15s ease, border-color .15s ease;
+    }
+    button:hover { background: #2a3a50; border-color: #55708f; }
+    button:active { transform: translateY(1px); }
+    button.primary { background: #1f6a4e; border-color: #2e8f69; }
+    button.primary:hover { background: #26805d; }
+    button:disabled { opacity: .55; cursor: default; transform: none; }
+    .statusbar {
+      display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+      padding: 12px 14px; margin-bottom: 18px;
+      background: rgba(27,36,48,0.7); border: 1px solid var(--line); border-radius: 12px;
+      color: var(--muted); font-size: 14px;
+    }
+    .statusbar strong { color: var(--text); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 6px; vertical-align: middle; }
+    .dot.warn { background: var(--warn); }
+    #statusMsg { margin-left: auto; color: var(--muted); min-height: 1.2em; }
+    #statusMsg.error { color: #ff9d90; }
+    #statusMsg.ok { color: #8fe0b8; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(180deg, var(--card2), var(--card));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; min-height: 210px;
+    }
+    .card-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+    .game-name { margin: 0; font-size: 22px; line-height: 1.2; word-break: break-word; }
+    .badge {
+      flex: 0 0 auto;
+      font-size: 11px; font-weight: 700; letter-spacing: .04em;
+      padding: 5px 8px; border-radius: 999px; border: 1px solid #3c6a58;
+      color: #a9ebcb; background: rgba(76,195,138,0.1); white-space: nowrap;
+    }
+    .badge.muted { color: #c9d5e2; border-color: #4a5f78; background: rgba(159,176,195,0.08); }
+    .meta { color: var(--muted); font-size: 13px; line-height: 1.55; margin-bottom: 14px; }
+    .meta .label { color: #c7d6e5; }
+    .meta a { color: #8fd3ff; text-decoration: none; word-break: break-all; }
+    .meta a:hover { text-decoration: underline; }
+    .branch-row { margin-top: auto; }
+    .branch-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .branch-select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #3f5470; background: #111821; color: var(--text); font: inherit;
+    }
+    .branch-select:focus { outline: 2px solid #3d8f6a; outline-offset: 1px; }
+    .branch-note { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 1.2em; }
+    .branch-note.multi { color: #f3d39a; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+    .actions .spacer { flex: 1; }
+    .small { font-size: 12px; color: var(--muted); }
+    .empty {
+      padding: 28px; border: 1px dashed #41566f; border-radius: 16px; color: var(--muted);
+      background: rgba(27,36,48,0.45); text-align: center;
+    }
+    .footer { margin-top: 22px; color: #7f93a8; font-size: 13px; line-height: 1.6; }
+    code { background: #111821; padding: 2px 6px; border-radius: 6px; color: #d7e7f7; }
+    @media (max-width: 640px) {
+      .wrap { padding: 18px 14px 28px; }
+      .card { min-height: 0; }
+      #statusMsg { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Локальная библиотека</div>
+        <h1>Меню игр</h1>
+        <p class="lead">Все игры из git-репозиториев в папке <code>Documents</code>. Выберите игру и ветку, затем нажмите «Запустить».</p>
+      </div>
+      <div class="toolbar">
+        <button id="refreshBtn" type="button">Обновить список</button>
+      </div>
+    </header>
+
+    <div class="statusbar">
+      <span><span class="dot" id="dot"></span><strong id="count">0</strong> игр найдено</span>
+      <span id="rootInfo"></span>
+      <span id="statusMsg"></span>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none;">Игры с git-репозиторием и файлом <code>index.html</code> не найдены.</div>
+
+    <div class="footer">
+      Запуск открывает игру через локальный сервер меню. Если у выбранной игры есть незакоммиченные изменения, переключение ветки блокируется, чтобы не затронуть вашу работу.
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const countEl = document.getElementById('count');
+    const rootInfo = document.getElementById('rootInfo');
+    const statusMsg = document.getElementById('statusMsg');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const dot = document.getElementById('dot');
+
+    function setStatus(text, kind) {
+      statusMsg.textContent = text || '';
+      statusMsg.className = kind || '';
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function repoLabel(url) {
+      if (!url) return 'локальный репозиторий';
+      const m = url.match(/github\.com[/:]([^/]+\/[^/.]+)(?:\.git)?/i);
+      return m ? m[1] : url;
+    }
+
+    function repoHref(url) {
+      if (!url) return '';
+      const https = url.match(/^https?:\/\/.+/i);
+      if (https) return url.replace(/\.git$/i, '');
+      const ssh = url.match(/git@github\.com:(.+?)(?:\.git)?$/i);
+      if (ssh) return 'https://github.com/' + ssh[1];
+      return '';
+    }
+
+    function card(game) {
+      const branches = Array.isArray(game.branches) ? game.branches : [];
+      const current = game.currentBranch || (branches.find(b => b.current) || {}).name || '';
+      const multi = branches.length > 1;
+      const options = branches.map(b => {
+        const sel = b.name === current ? ' selected' : '';
+        const mark = b.current ? ' (текущая)' : '';
+        return `<option value="${esc(b.name)}"${sel}>${esc(b.name + mark)}</option>`;
+      }).join('');
+      const branchBlock = branches.length
+        ? `
+          <label class="branch-label" for="branch-${esc(game.rel)}">Ветка</label>
+          <select class="branch-select" id="branch-${esc(game.rel)}" data-rel="${esc(game.rel)}">
+            ${options}
+          </select>
+          <div class="branch-note ${multi ? 'multi' : ''}">${multi ? `Доступно веток: ${branches.length}` : 'Одна ветка'}</div>
+        `
+        : `<div class="branch-note">Ветки не найдены</div>`;
+
+      const href = repoHref(game.remote);
+      const repoText = repoLabel(game.remote);
+      const repoLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(repoText)}</a>` : esc(repoText);
+      const dirty = game.dirty ? ' <span style="color:#f3c07a;">• есть незакоммиченные изменения</span>' : '';
+      const canPlay = !!game.hasIndex;
+
+      return `
+        <article class="card" data-rel="${esc(game.rel)}">
+          <div class="card-head">
+            <h2 class="game-name">${esc(game.name)}</h2>
+            <span class="badge ${canPlay ? '' : 'muted'}">${canPlay ? 'готова к запуску' : 'нет index.html'}</span>
+          </div>
+          <div class="meta">
+            <div><span class="label">Репозиторий:</span> ${repoLink}</div>
+            <div><span class="label">Текущая ветка:</span> ${esc(current || '—')}${dirty}</div>
+          </div>
+          <div class="branch-row">
+            ${branchBlock}
+          </div>
+          <div class="actions">
+            <button class="primary play-btn" data-rel="${esc(game.rel)}" ${canPlay ? '' : 'disabled'}>Запустить</button>
+            <span class="small">${branches.length ? 'ветка выбирается перед запуском' : ''}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadGames() {
+      setStatus('Загружаю список…');
+      dot.className = 'dot warn';
+      refreshBtn.disabled = true;
+      try {
+        const res = await fetch('/api/games', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Ошибка загрузки');
+        const games = (data.games || []).filter(g => g.hasIndex);
+        countEl.textContent = String(games.length);
+        rootInfo.textContent = data.root ? `Папка: ${data.root}` : '';
+        grid.innerHTML = games.map(card).join('');
+        empty.style.display = games.length ? 'none' : 'block';
+        dot.className = 'dot';
+        setStatus(games.length ? 'Список обновлён.' : 'Игры не найдены.', games.length ? 'ok' : '');
+      } catch (e) {
+        dot.className = 'dot warn';
+        setStatus('Не удалось загрузить список: ' + (e && e.message ? e.message : e), 'error');
+        grid.innerHTML = '';
+        empty.style.display = 'none';
+        countEl.textContent = '0';
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    async function launch(rel, btn) {
+      const select = document.querySelector(`select[data-rel="${CSS.escape(rel)}"]`);
+      const branch = select ? select.value.replace(/ \(текущая\)$/, '') : '';
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Запуск…';
+      setStatus(`Запускаю «${rel}»${branch ? ' (ветка ' + branch + ')' : ''}…`);
+      try {
+        const res = await fetch('/api/launch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rel, branch })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Ошибка запуска');
+        setStatus(`Открыта игра «${rel}».`, 'ok');
+        window.location.href = data.url;
+      } catch (e) {
+        setStatus((e && e.message) ? e.message : String(e), 'error');
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    }
+
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.play-btn');
+      if (!btn || btn.disabled) return;
+      launch(btn.getAttribute('data-rel'), btn);
+    });
+
+    refreshBtn.addEventListener('click', loadGames);
+    loadGames();
+  </script>
+</body>
+</html>
